@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@theme { --font-sans: "Plus Jakarta Sans", Inter, system-ui, sans-serif; --color-navy:#2B2D42; --color-navy2:#282A4A; --color-indigo2:#3B3E66; --color-panel:#F8F9FA; --color-line:#E5E7EB; }
+:root{color-scheme:light}
+body{background:#fff;color:#2B2D42;font-variant-numeric:tabular-nums;margin:0}
+.inp{border:1px solid #E5E7EB;border-radius:12px;padding:8px 12px;background:#fff;width:100%;font-size:14px;min-width:0}
+.btn{border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;background:#2B2D42;color:#fff;display:inline-flex;gap:6px;align-items:center;justify-content:center;cursor:pointer}
+.btn2{border-radius:12px;padding:8px 14px;font-weight:600;font-size:14px;border:1px solid #E5E7EB;background:#fff;display:inline-flex;gap:6px;align-items:center;justify-content:center;cursor:pointer}
+.card{min-width:0;border:1px solid #E5E7EB;border-radius:20px;padding:16px;background:#fff}
+button{cursor:pointer}
