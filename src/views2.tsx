@@ -3,6 +3,7 @@ import { Plus, ArrowLeftRight, NotebookPen, Trash2, Check, Upload, Download, Rot
 import { balance, sum, uid, today, niceDate, day, perMonth, nextOf, seed, PASTEL, CHART, findAmount, type AccType, type Account, type Recurring, type Every, type Data, type Currency, type Txn } from './model'
 import { useApp, useLedger, Bar, Title, Modal, Icon, TxRow } from './ui'
 import { Donut } from './views1'
+import SyncCard from './SyncCard'
 
 const GROUPS: [AccType, string, string, string][] = [['cash', 'Cash', 'Coins', PASTEL[0]], ['bank', 'Debit / Bank', 'Wallet', PASTEL[1]], ['credit', 'Credit Cards', 'Receipt', PASTEL[3]], ['ewallet', 'E-Wallets', 'Package', PASTEL[4]], ['mutual', 'Reksa Dana', 'Coins', PASTEL[2]], ['stock', 'Saham', 'Laptop', PASTEL[1]]]
 
@@ -214,8 +215,9 @@ export function Settings() {
   }
   const preview = convert()
   return <>
-    <Title t="Data & Pengaturan" s="Data tersimpan di browser ini (localStorage)" />
+    <Title t="Data & Pengaturan" s="Sinkron, mata uang, dan cadangan data" />
     <div className="grid lg:grid-cols-2 gap-4 items-start">
+      <SyncCard />
       <div className="card"><h2 className="font-bold mb-2">Mata uang</h2><select aria-label="Mata uang" className="inp" value={data.currency} onChange={e => set(d => ({ ...d, currency: e.target.value as Currency }))}><option value="IDR">IDR (Rp)</option><option value="USD">USD ($)</option><option value="EUR">EUR (€)</option><option value="SGD">SGD (S$)</option></select><p className="text-xs text-gray-500 mt-2">Hanya mengubah format tampilan, tidak mengonversi kurs. Contoh: {fmt(1234567)}</p></div>
       <div className="card"><h2 className="font-bold mb-2">Ekspor & reset</h2><div className="flex flex-wrap gap-2"><button className="btn" onClick={exportCsv}><Download size={16} />Export to CSV</button><button className="btn2" onClick={() => setOut(build())}><Copy size={16} />Tampilkan teks</button><button className="btn2 text-rose-600" onClick={() => ask('Reset semua data ke data contoh? Data yang kamu catat akan hilang.', () => { set(() => seed()); toast('Data contoh dimuat ulang') })}><RotateCcw size={16} />Reset data contoh</button><button className="btn2 text-rose-600" onClick={() => ask('Kosongkan semua transaksi dan langganan, saldo akun jadi nol? Cocok untuk mulai mencatat data asli.', () => set(d => ({ ...d, txns: [], recurring: [], accounts: d.accounts.map(a => ({ ...a, opening: 0 })) })))}><Trash2 size={16} />Mulai dari kosong</button></div>
         {out && <><button className="btn2 mt-3" onClick={() => navigator.clipboard.writeText(out).then(() => toast('Tersalin'), () => toast('Blok teks lalu salin manual'))}>Salin</button><textarea aria-label="Teks CSV" readOnly className="inp h-32 mt-2 font-mono text-xs" value={out} onFocus={e => e.target.select()} /></>}

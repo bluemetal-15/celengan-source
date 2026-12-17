@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react'
 import { Utensils, Bus, ShoppingBag, Receipt, Gamepad2, HeartPulse, GraduationCap, Package, Wallet, Laptop, Gift, Coins, Home, Plane, Coffee, PawPrint, Shirt, Dumbbell, ArrowLeftRight, X, type LucideIcon } from 'lucide-react'
 import type { Data, Txn } from './model'
+import type { Sync } from './sync'
 import { money, niceDate } from './model'
 
 export const ICONS: Record<string, LucideIcon> = { Utensils, Bus, ShoppingBag, Receipt, Gamepad2, HeartPulse, GraduationCap, Package, Wallet, Laptop, Gift, Coins, Home, Plane, Coffee, PawPrint, Shirt, Dumbbell }
@@ -11,6 +12,7 @@ export interface Ctx {
   openAdd: (init?: Partial<Txn>) => void
   ask: (msg: string, yes: () => void) => void
   toast: (m: string) => void
+  sync: Sync
 }
 export const C = createContext<Ctx>(null!)
 export const useApp = () => useContext(C)

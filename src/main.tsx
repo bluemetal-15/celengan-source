@@ -6,6 +6,7 @@ import { C, Modal, useApp } from './ui'
 import AddModal from './AddModal'
 import { Budget, Calendar, Stats } from './views1'
 import { Accounts, Ledgers, Subs, Settings } from './views2'
+import { useSync } from './sync'
 import './index.css'
 
 const KEY = 'celengan:v1'
@@ -36,9 +37,10 @@ function App() {
   useEffect(() => { const h = () => setView(fromHash()); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h) }, [])
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2600); return () => clearTimeout(t) }, [msg])
   const go = (v: View) => { setView(v); setMore(false); try { history.replaceState(null, '', '#' + v) } catch { /* sandbox */ } window.scrollTo(0, 0) }
+  const sync = useSync(data, setData)
   const closeAdd = useCallback(() => setAdd(null), [])
   const View = VIEWS[view]
-  const ctx = { data, set: (f: (d: Data) => Data) => setData(f), lid: data.active, fmt: (n: number) => money(n, data.currency), openAdd: (i: Partial<Txn> = {}) => setAdd(i), ask: (m: string, yes: () => void) => setConfirm({ msg: m, yes }), toast: setMsg }
+  const ctx = { data, set: sync.update, sync, lid: data.active, fmt: (n: number) => money(n, data.currency), openAdd: (i: Partial<Txn> = {}) => setAdd(i), ask: (m: string, yes: () => void) => setConfirm({ msg: m, yes }), toast: setMsg }
   const item = ([id, label, I]: typeof NAV[number], cls = '') => <button key={id} onClick={() => go(id)} aria-current={view === id ? 'page' : undefined} className={`flex flex-col items-center gap-1 py-2 rounded-2xl text-[11px] font-semibold ${view === id ? 'bg-navy text-white' : 'text-gray-500'} ${cls}`}><I size={20} />{label}</button>
   return (
     <C.Provider value={ctx}>
@@ -61,6 +63,7 @@ function App() {
       {more && <Modal title="Menu lainnya" onClose={() => setMore(false)}><div className="grid grid-cols-2 gap-2">{NAV.filter(n => ['stats', 'ledgers', 'subs', 'data'].includes(n[0])).map(n => item(n, 'bg-panel'))}</div></Modal>}
       {add && <AddModal init={add} onClose={closeAdd} />}
       {confirm && <Modal title="Konfirmasi" onClose={() => setConfirm(null)}><p className="text-sm mb-4">{confirm.msg}</p><div className="flex gap-2"><button className="btn2 flex-1" onClick={() => setConfirm(null)}>Batal</button><button className="btn flex-1" onClick={() => { confirm.yes(); setConfirm(null) }}>Ya, lanjut</button></div></Modal>}
+      {sync.conflict && <Modal title="Data berbeda" onClose={() => {}}><p className="text-sm mb-4">Data di perangkat ini berbeda dengan data online. Pilih satu yang dipakai. Yang lainnya akan diganti.</p><div className="flex gap-2"><button className="btn2 flex-1" onClick={() => sync.resolve('local')}>Data perangkat ini</button><button className="btn flex-1" onClick={() => sync.resolve('cloud')}>Data online</button></div></Modal>}
       {msg && <div role="status" className="fixed z-[60] bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 bg-navy text-white text-sm rounded-full px-4 py-2 shadow-lg text-center w-max max-w-[90vw]">{msg}</div>}
     </C.Provider>
   )
